@@ -84,3 +84,16 @@
 #ifndef HA_REBOOT_DELAY_MS
 #define HA_REBOOT_DELAY_MS 1000UL
 #endif
+
+// Wi-Fi recovery: how often to retry WiFi.begin() while disconnected,
+// and how long to stay disconnected before rebooting. A fresh begin()
+// rescans and re-associates, which recovers states the driver's
+// auto-reconnect cannot (stale association, lost DHCP lease, wedged
+// driver). The reboot is the last resort for a wedged radio.
+#ifndef NETWORK_RECONNECT_INTERVAL_MS
+#define NETWORK_RECONNECT_INTERVAL_MS 30000UL
+#endif
+
+#ifndef NETWORK_RESTART_AFTER_MS
+#define NETWORK_RESTART_AFTER_MS 300000UL
+#endif

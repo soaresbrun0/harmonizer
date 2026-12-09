@@ -31,7 +31,7 @@ void setup() {
     auto networkConfig = Harmonizer::Config::Network();
     networkConfig.load();
     if (networkConfig.isValid()) {
-        Harmonizer::Network::connect(networkConfig);
+        Harmonizer::Network::setup(networkConfig);
     }
     
     if (!Harmonizer::Portal::setup()) {
@@ -49,6 +49,7 @@ void setup() {
 }
 
 void loop() {
+    Harmonizer::Network::loop();
     Harmonizer::Metrics::loop();
     Harmonizer::SmartHub::loop();
     Harmonizer::Portal::loop();
