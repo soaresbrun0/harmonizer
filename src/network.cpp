@@ -11,8 +11,10 @@ static unsigned long lastReconnectAttemptMillis = 0;
 
 static void onWiFiDisconnected(arduino_event_id_t event, arduino_event_info_t info) {
     (void)event;
-    Serial.print("Wi-Fi disconnected; ");
-    Serial.println(info.wifi_sta_disconnected.reason);
+    const auto &d = info.wifi_sta_disconnected;
+    Serial.printf("Wi-Fi disconnected from %02X:%02X:%02X:%02X:%02X:%02X, RSSI %d dBm, reason %d\n",
+                  d.bssid[0], d.bssid[1], d.bssid[2], d.bssid[3], d.bssid[4], d.bssid[5],
+                  d.rssi, d.reason);
     if (disconnectedSinceMillis == 0) {
         disconnectedSinceMillis = millis();
     }
@@ -27,6 +29,11 @@ static bool connectWiFi(const char *ssid, const char *password, bool reconnectin
     // Enable before begin(), not only after a successful connect: on a
     // failed first connect the old code never enabled it at all.
     WiFi.setAutoReconnect(true);
+    // Fast scan (the default) stops at the first AP matching the SSID,
+    // which on a multi-AP network can latch onto a distant AP. Scan all
+    // channels and pick the strongest (sort by signal is the default);
+    // connects take a second or two longer, fine for a mains-powered hub.
+    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
     if (!reconnecting) {
         WiFi.onEvent(onWiFiDisconnected, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
     }
@@ -66,9 +73,10 @@ static void loopWiFi() {
         disconnectedSinceMillis = now;
     }
 
-    // Retry a fresh begin() on an interval. A fresh begin() rescans and
-    // picks the strongest AP, which also handles the multi-AP case where
-    // the driver keeps retrying a dead BSSID.
+    // Retry a fresh begin() on an interval. A fresh begin() rescans all
+    // channels and picks the strongest AP (see setScanMethod above),
+    // which also handles the multi-AP case where the driver keeps
+    // retrying a dead BSSID.
     if (now - lastReconnectAttemptMillis >= NETWORK_RECONNECT_INTERVAL_MS) {
         lastReconnectAttemptMillis = now;
         Serial.println("Wi-Fi down, retrying connect...");
