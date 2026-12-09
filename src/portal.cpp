@@ -10,7 +10,7 @@
 #include "defaults.h"
 #include "defaults.h"
 #include "smart_hub.h"
-#include "network.h"
+#include "networking.h"
 #include "portal_pages.h"
 #include "util.h"
 

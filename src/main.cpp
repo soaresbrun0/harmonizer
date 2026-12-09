@@ -6,7 +6,7 @@
 #include "home_assistant.h"
 #include "metrics.h"
 #include "smart_hub.h"
-#include "network.h"
+#include "networking.h"
 #include "portal.h"
 
 void setup() {

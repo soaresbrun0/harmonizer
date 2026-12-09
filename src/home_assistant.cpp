@@ -6,7 +6,7 @@
 
 #include "defaults.h"
 #include "metrics.h"
-#include "network.h"
+#include "networking.h"
 #include "portal.h"
 #include "smart_hub.h"
 #include "util.h"
