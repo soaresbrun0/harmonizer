@@ -22,12 +22,12 @@ struct HADeviceTriggerRegistry {
     const Entry *entries;
     const size_t count;
 
-    HADeviceTriggerRegistry(HADeviceTrigger::TriggerType type, const SmartHub::Button *buttons, size_t count);
+    HADeviceTriggerRegistry(HADeviceTrigger::TriggerType type, const Harmonizer::SmartHub::Button *buttons, size_t count);
     HADeviceTriggerRegistry(const HADeviceTriggerRegistry&) = delete;
     HADeviceTriggerRegistry& operator=(const HADeviceTriggerRegistry&) = delete;
     ~HADeviceTriggerRegistry();
 
-    HADeviceTrigger *getTriggerForButton(const SmartHub::Button &button);
+    HADeviceTrigger *getTriggerForButton(const Harmonizer::SmartHub::Button &button);
 };
 
 WiFiClient wifiClient;
@@ -57,21 +57,21 @@ static unsigned long lastMetricsMillis = 0;
 static unsigned long lastButtonPressMillis = 0;
 
 static void mqttStateChangedCallback(HAMqtt::ConnectionState state);
-static void smartHubButtonPressedCallback(const SmartHub::Endpoint endpoint, const SmartHub::Button *buttons, uint8_t count);
+static void smartHubButtonPressedCallback(const Harmonizer::SmartHub::Endpoint endpoint, const Harmonizer::SmartHub::Button *buttons, uint8_t count);
 static void rebootCommandCallback(HAButton *sender);
 static void reportMetrics();
 
-bool HomeAssistant::setup(const Config::Mqtt &config) {
+bool Harmonizer::HomeAssistant::setup(const Harmonizer::Config::Mqtt &config) {
     if (!config.isValid() || mqtt != nullptr) {
         return mqtt != nullptr;
     }
 
     // Create device
-    device = new HADevice(SmartHub::getUniqueId());
+    device = new HADevice(Harmonizer::SmartHub::getUniqueId());
     device->setName("Harmonizer Smart Hub");
     device->setManufacturer("soaresbrun0");
     device->setModel("Harmonizer");
-    device->setConfigurationUrl(Portal::getUrl());
+    device->setConfigurationUrl(Harmonizer::Portal::getUrl());
     // Prefix every entity unique_id with the per-unit MAC so two
     // harmonizers on one network register distinct HA entities.
     device->enableExtendedUniqueIds();
@@ -79,8 +79,8 @@ bool HomeAssistant::setup(const Config::Mqtt &config) {
     device->enableLastWill();
 
     // Get the list of all buttons to create triggers for
-    const SmartHub::Button *buttons = SmartHub::Button::all;
-    const size_t buttonCount = SmartHub::Button::count;
+    const Harmonizer::SmartHub::Button *buttons = Harmonizer::SmartHub::Button::all;
+    const size_t buttonCount = Harmonizer::SmartHub::Button::count;
 
     // We must setup MQTT before creating any triggers
     mqtt = new HAMqtt(wifiClient, *device, 255);
@@ -97,7 +97,7 @@ bool HomeAssistant::setup(const Config::Mqtt &config) {
         buttons,
         buttonCount
     );
-    SmartHub::addButtonPressedCallback(&smartHubButtonPressedCallback);
+    Harmonizer::SmartHub::addButtonPressedCallback(&smartHubButtonPressedCallback);
 
     deviceHealthSensor = new HABinarySensor("device_health");
     deviceHealthSensor->setName("Device Health");
@@ -129,7 +129,7 @@ bool HomeAssistant::setup(const Config::Mqtt &config) {
     cpuSensor->setUnitOfMeasurement("Hz");
 
     // PSRAM only exists on some boards; no sensor without it.
-    if (Metrics::hasPsram()) {
+    if (Harmonizer::Metrics::hasPsram()) {
         psramSensor = new HASensor("psram", HASensor::JsonAttributesFeature);
         psramSensor->setName("PSRAM");
         psramSensor->setIcon("mdi:memory");
@@ -186,7 +186,7 @@ bool HomeAssistant::setup(const Config::Mqtt &config) {
     return success;
 }
 
-void HomeAssistant::loop() {
+void Harmonizer::HomeAssistant::loop() {
     if (mqtt == nullptr) {
         return;
     }
@@ -224,7 +224,7 @@ static void rebootCommandCallback(HAButton *sender) {
 }
 
 static void reportMetrics() {
-    auto device = Metrics::takeDeviceSnapshot();
+    auto device = Harmonizer::Metrics::takeDeviceSnapshot();
 
     // Health is force-published every refresh (not just on change) so the
     // signal doubles as a heartbeat: a device quiet for HA_SENSOR_STALE_AFTER_S
@@ -287,7 +287,7 @@ static void reportMetrics() {
         psramSensor->setJsonAttributes(psramAttrs);
     }
 
-    auto wifi = Metrics::takeWiFiSnapshot();
+    auto wifi = Harmonizer::Metrics::takeWiFiSnapshot();
     if (!wifi.connected) {
         return;
     }
@@ -305,12 +305,12 @@ static void reportMetrics() {
 
 static HADeviceTriggerRegistry::Entry *newEntriesForButtons(
     HADeviceTrigger::TriggerType type,
-    const SmartHub::Button *buttons,
+    const Harmonizer::SmartHub::Button *buttons,
     size_t count
 ) {
     HADeviceTriggerRegistry::Entry *entries = new HADeviceTriggerRegistry::Entry[count];
     for (size_t i = 0; i < count; i++) {
-        const SmartHub::Button &button = buttons[i];
+        const Harmonizer::SmartHub::Button &button = buttons[i];
         HADeviceTriggerRegistry::Entry &entry = entries[i];
         entry.buttonGroupCode = button.groupCode;
         entry.buttonCode = button.code;
@@ -321,7 +321,7 @@ static HADeviceTriggerRegistry::Entry *newEntriesForButtons(
 
 HADeviceTriggerRegistry::HADeviceTriggerRegistry(
     HADeviceTrigger::TriggerType type,
-    const SmartHub::Button *buttons,
+    const Harmonizer::SmartHub::Button *buttons,
     size_t count
 ) : type(type),
     entries(newEntriesForButtons(type, buttons, count)),
@@ -334,7 +334,7 @@ HADeviceTriggerRegistry::~HADeviceTriggerRegistry() {
     delete[] entries;
 }
 
-HADeviceTrigger *HADeviceTriggerRegistry::getTriggerForButton(const SmartHub::Button &button) {
+HADeviceTrigger *HADeviceTriggerRegistry::getTriggerForButton(const Harmonizer::SmartHub::Button &button) {
     for (size_t i = 0; i < count; i++) {
         const HADeviceTriggerRegistry::Entry &entry = entries[i];
         if (entry.buttonGroupCode == button.groupCode && entry.buttonCode == button.code) {
@@ -404,20 +404,20 @@ static int compareButtonNames(const void * const lhs, const void * const rhs) {
     return strcmp(lhsButtonName, rhsButtonName);
 }
 
-static void smartHubButtonPressedCallback(const SmartHub::Endpoint endpoint, const SmartHub::Button *buttons, uint8_t count) {
+static void smartHubButtonPressedCallback(const Harmonizer::SmartHub::Endpoint endpoint, const Harmonizer::SmartHub::Button *buttons, uint8_t count) {
     // Any button packet (press or release) counts as remote activity and
     // pauses metric reporting until the quiet period elapses.
     lastButtonPressMillis = millis();
 
     // Copy of the previously pressed set. The incoming `buttons` array is
     // owned by the SmartHub stack frame, so only values may be retained.
-    static SmartHub::Button lastButtons[MAX_PRESSED_BUTTON_COUNT];
+    static Harmonizer::SmartHub::Button lastButtons[MAX_PRESSED_BUTTON_COUNT];
     static uint8_t lastCount = 0;
 
     // Publish "button_short_press" trigger for all pressed buttons that
     // were not also pressed in the last callback.
     for (uint8_t i = 0; i < count; i++) {
-        const SmartHub::Button &button = buttons[i];
+        const Harmonizer::SmartHub::Button &button = buttons[i];
         bool alreadyPressed = false;
         for (uint8_t j = 0; j < lastCount; j++) {
             if (button == lastButtons[j]) {
@@ -436,7 +436,7 @@ static void smartHubButtonPressedCallback(const SmartHub::Endpoint endpoint, con
     // Publish "button_short_release" trigger for all buttons that were
     // pressed in the last callback, but are no longer pressed.
     for (uint8_t i = 0; i < lastCount; i++) {
-        const SmartHub::Button &lastButton = lastButtons[i];
+        const Harmonizer::SmartHub::Button &lastButton = lastButtons[i];
         bool released = true;
         for (uint8_t j = 0; j < count; j++) {
             if (lastButton == buttons[j]) {
@@ -469,7 +469,7 @@ static void smartHubButtonPressedCallback(const SmartHub::Endpoint endpoint, con
         }
         qsort(names, count, sizeof(names[0]), compareButtonNames);
         char chord[HA_PRESSED_BUTTONS_VALUE_MAX_LENGTH] = { 0 };
-        Util::joinStrings(names, count, chord, sizeof(chord), "+");
+        Harmonizer::Util::joinStrings(names, count, chord, sizeof(chord), "+");
         pressedButtonsSensor->setValue(chord);
     }
 

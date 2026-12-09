@@ -3,8 +3,8 @@
 #ifndef HOME_ASSISTANT_H
 #define HOME_ASSISTANT_H
 
-namespace HomeAssistant {
-    bool setup(const Config::Mqtt &config);
+namespace Harmonizer::HomeAssistant {
+    bool setup(const Harmonizer::Config::Mqtt &config);
     void loop();
 }
 

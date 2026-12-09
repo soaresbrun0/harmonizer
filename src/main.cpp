@@ -12,45 +12,45 @@
 void setup() {
     Serial.begin(115200);
 
-    if (!Metrics::setup()) {
+    if (!Harmonizer::Metrics::setup()) {
         Serial.println("Failed to setup Metrics.");
         while (1); // halt execution
     }
 
-    if (!SmartHub::setup()) {
+    if (!Harmonizer::SmartHub::setup()) {
         Serial.println("Failed to setup Smart Hub.");
         while (1); // halt execution
     }
 
-    auto smartHubConfig = Config::SmartHub();
+    auto smartHubConfig = Harmonizer::Config::SmartHub();
     smartHubConfig.load();
     if (smartHubConfig.isValid()) {
-        SmartHub::startListening(smartHubConfig.endpoint);
+        Harmonizer::SmartHub::startListening(smartHubConfig.endpoint);
     }
 
-    auto networkConfig = Config::Network();
+    auto networkConfig = Harmonizer::Config::Network();
     networkConfig.load();
     if (networkConfig.isValid()) {
-        Network::connect(networkConfig);
+        Harmonizer::Network::connect(networkConfig);
     }
     
-    if (!Portal::setup()) {
+    if (!Harmonizer::Portal::setup()) {
         Serial.println("Failed to setup config portal.");
         while (1); // halt execution
     }
 
     // MQTT is best-effort: a failed broker connection retries in the
     // background and must never block the portal.
-    auto mqttConfig = Config::Mqtt();
+    auto mqttConfig = Harmonizer::Config::Mqtt();
     mqttConfig.load();
     if (mqttConfig.isValid()) {
-        HomeAssistant::setup(mqttConfig);
+        Harmonizer::HomeAssistant::setup(mqttConfig);
     }
 }
 
 void loop() {
-    Metrics::loop();
-    SmartHub::loop();
-    Portal::loop();
-    HomeAssistant::loop();
+    Harmonizer::Metrics::loop();
+    Harmonizer::SmartHub::loop();
+    Harmonizer::Portal::loop();
+    Harmonizer::HomeAssistant::loop();
 }

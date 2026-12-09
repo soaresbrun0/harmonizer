@@ -4,15 +4,15 @@
 #include "nvs_flash.h"
 #include "nvs.h"
 
-Config::Base::Base(const char *domain) : domain(domain) {
+Harmonizer::Config::Base::Base(const char *domain) : domain(domain) {
     preferences.begin(domain, false);
 }
 
-Config::Base::~Base() {
+Harmonizer::Config::Base::~Base() {
     preferences.end();
 }
 
-void Config::Base::printDetails() const {
+void Harmonizer::Config::Base::printDetails() const {
     printKeyValuePair("domain", domain);
     printKeyValuePairs();
     printKeyValuePair("status", isValid() ? "VALID" : "INVALID");

@@ -7,7 +7,7 @@
 // Platform metric collection and JSON formatting. Deliberately free of any
 // Home Assistant dependency: this unit fetches numbers and assembles payloads,
 // while home_assistant.cpp owns entities and publishing.
-namespace Metrics {
+namespace Harmonizer::Metrics {
     // One snapshot per takeDeviceSnapshot call, grouping one nested struct
     // per reporting sensor. Nested structs with attributes expose them via
     // toJson; state-only signals (loop rate, uptime) need no serialization.

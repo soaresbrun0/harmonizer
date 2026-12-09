@@ -6,21 +6,21 @@ static constexpr const char* PREFERENCES_NETWORK_INTERFACE = "interface";
 static constexpr const char* PREFERENCES_NETWORK_WIFI_SSID = "wifi.ssid";
 static constexpr const char* PREFERENCES_NETWORK_WIFI_PASSWORD = "wifi.password";
 
-Config::Network::Network() : Base(PREFERENCES_NETWORK) {}
+Harmonizer::Config::Network::Network() : Base(PREFERENCES_NETWORK) {}
 
-void Config::Network::load() {
+void Harmonizer::Config::Network::load() {
     interface = static_cast<Interface>(preferences.getUChar(PREFERENCES_NETWORK_INTERFACE, static_cast<uint8_t>(Interface::None)));
     preferences.getString(PREFERENCES_NETWORK_WIFI_SSID, wifi.ssid, sizeof(wifi.ssid));
     preferences.getString(PREFERENCES_NETWORK_WIFI_PASSWORD, wifi.password, sizeof(wifi.password));
 }
 
-void Config::Network::save() const {
+void Harmonizer::Config::Network::save() const {
     preferences.putUChar(PREFERENCES_NETWORK_INTERFACE, static_cast<uint8_t>(interface));
     preferences.putString(PREFERENCES_NETWORK_WIFI_SSID, wifi.ssid);
     preferences.putString(PREFERENCES_NETWORK_WIFI_PASSWORD, wifi.password);
 }
 
-bool Config::Network::isValid() const {
+bool Harmonizer::Config::Network::isValid() const {
     switch (interface) {
         case Interface::None:
             return false;
@@ -32,7 +32,7 @@ bool Config::Network::isValid() const {
     return false;
 }
 
-void Config::Network::printKeyValuePairs() const {
+void Harmonizer::Config::Network::printKeyValuePairs() const {
     switch (interface) {
         case Interface::None:
             printKeyValuePair("Interface", "None");
