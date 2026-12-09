@@ -1,5 +1,5 @@
 #include <Arduino.h>
-#include "config/network.h"
+#include "harmonizer/config/network.h"
 
 #ifndef NETWORK_H
 #define NETWORK_H

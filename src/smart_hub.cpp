@@ -1,6 +1,6 @@
-#include "smart_hub.h"
-#include "smart_hub_buttons.h"
-#include "defaults.h"
+#include "harmonizer/smart_hub.h"
+#include "harmonizer/smart_hub_buttons.h"
+#include "harmonizer/defaults.h"
 #include <RF24.h>
 
 // Smart Hub RF24 network and radio parameters

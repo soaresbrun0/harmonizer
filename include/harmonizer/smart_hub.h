@@ -1,5 +1,5 @@
 #include <Arduino.h>
-#include "smart_hub_buttons.h"
+#include "harmonizer/smart_hub_buttons.h"
 
 #ifndef SMART_HUB_H
 #define SMART_HUB_H

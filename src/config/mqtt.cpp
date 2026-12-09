@@ -1,4 +1,4 @@
-#include "config/mqtt.h"
+#include "harmonizer/config/mqtt.h"
 #include <Preferences.h>
 
 static constexpr const char* PREFERENCES_MQTT = "mqtt";

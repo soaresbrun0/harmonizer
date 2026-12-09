@@ -1,15 +1,15 @@
-#include "home_assistant.h"
+#include "harmonizer/home_assistant.h"
 
 #include <Arduino.h>
 #include <ArduinoHA.h>
 #include <WiFi.h>
 
-#include "defaults.h"
-#include "metrics.h"
-#include "network.h"
-#include "portal.h"
-#include "smart_hub.h"
-#include "util.h"
+#include "harmonizer/defaults.h"
+#include "harmonizer/metrics.h"
+#include "harmonizer/network.h"
+#include "harmonizer/portal.h"
+#include "harmonizer/smart_hub.h"
+#include "harmonizer/util.h"
 
 struct HADeviceTriggerRegistry {
     struct Entry {

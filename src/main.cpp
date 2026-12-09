@@ -1,13 +1,13 @@
 #include <Arduino.h>
 
-#include "config/smart_hub.h"
-#include "config/network.h"
-#include "config/mqtt.h"
-#include "home_assistant.h"
-#include "metrics.h"
-#include "smart_hub.h"
-#include "network.h"
-#include "portal.h"
+#include "harmonizer/config/smart_hub.h"
+#include "harmonizer/config/network.h"
+#include "harmonizer/config/mqtt.h"
+#include "harmonizer/home_assistant.h"
+#include "harmonizer/metrics.h"
+#include "harmonizer/smart_hub.h"
+#include "harmonizer/network.h"
+#include "harmonizer/portal.h"
 
 void setup() {
     Serial.begin(115200);

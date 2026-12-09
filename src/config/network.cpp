@@ -1,4 +1,4 @@
-#include "config/network.h"
+#include "harmonizer/config/network.h"
 #include <Preferences.h>
 
 static constexpr const char* PREFERENCES_NETWORK = "network";
