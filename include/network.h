@@ -5,7 +5,8 @@
 #define NETWORK_H
 
 namespace Harmonizer::Network {
-    bool connect(Harmonizer::Config::Network config);
+    bool setup(Harmonizer::Config::Network config);
+    void loop();
     bool isConnected();
     IPAddress getIPAddress();
 }
