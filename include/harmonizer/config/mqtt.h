@@ -1,5 +1,5 @@
-#include "config/base.h"
-#include "defaults.h"
+#include "harmonizer/config/base.h"
+#include "harmonizer/defaults.h"
 
 #ifndef NETWORK_CONFIG_MQTT_H
 #define NETWORK_CONFIG_MQTT_H

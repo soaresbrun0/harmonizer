@@ -1,4 +1,4 @@
-#include "config/smart_hub.h"
+#include "harmonizer/config/smart_hub.h"
 #include <Preferences.h>
 
 static constexpr const char* PREFERENCES_SMART_HUB = "smart-hub";

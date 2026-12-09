@@ -1,4 +1,4 @@
-#include "network.h"
+#include "harmonizer/network.h"
 
 #include <Arduino.h>
 #include <WiFi.h>

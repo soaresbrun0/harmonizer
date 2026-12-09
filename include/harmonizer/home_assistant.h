@@ -1,4 +1,4 @@
-#include "config/mqtt.h"
+#include "harmonizer/config/mqtt.h"
 
 #ifndef HOME_ASSISTANT_H
 #define HOME_ASSISTANT_H

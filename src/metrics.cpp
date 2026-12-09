@@ -1,10 +1,10 @@
-#include "metrics.h"
+#include "harmonizer/metrics.h"
 
 #include <Arduino.h>
 #include <WiFi.h>
 #include <limits.h>
 
-#include "network.h"
+#include "harmonizer/network.h"
 
 static size_t copyJsonEscaped(char *dst, size_t dstSize, const char *src) {
     size_t n = 0;

@@ -1,4 +1,4 @@
-#include "smart_hub_buttons.h"
+#include "harmonizer/smart_hub_buttons.h"
 #include <Arduino.h>
 
 const Harmonizer::SmartHub::Button Harmonizer::SmartHub::Button::all[] = {

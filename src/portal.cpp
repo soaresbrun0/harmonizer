@@ -1,18 +1,18 @@
-#include "portal.h"
+#include "harmonizer/portal.h"
 
 #include <DNSServer.h>
 #include <WebServer.h>
 #include <WiFi.h>
 
-#include "config/smart_hub.h"
-#include "config/mqtt.h"
-#include "config/network.h"
-#include "defaults.h"
-#include "defaults.h"
-#include "smart_hub.h"
-#include "network.h"
+#include "harmonizer/config/smart_hub.h"
+#include "harmonizer/config/mqtt.h"
+#include "harmonizer/config/network.h"
+#include "harmonizer/defaults.h"
+#include "harmonizer/defaults.h"
+#include "harmonizer/smart_hub.h"
+#include "harmonizer/network.h"
 #include "portal_pages.h"
-#include "util.h"
+#include "harmonizer/util.h"
 
 static char url[30] = { 0 }; // http://AAA.BBB.CCC.DDD/review\0
 static IPAddress ipAddress;
