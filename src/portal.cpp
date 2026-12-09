@@ -34,7 +34,7 @@ static bool mqttReady = false;
 
 // Most recently discovered (scanning) endpoint. Saved to NVS only via
 // POST /smart-hub/save so the user can review before committing.
-static SmartHub::Endpoint pendingEndpoint = {0, 0};
+static Harmonizer::SmartHub::Endpoint pendingEndpoint = {0, 0};
 static bool hasPendingEndpoint = false;
 static int8_t scannerCallbackId = -1;
 static int8_t buttonCallbackId = -1;
@@ -77,8 +77,8 @@ static void handleApply();
 static void servePortalCss();
 static void showOverviewPage();
 
-static void smartHubScannerCallback(const SmartHub::Endpoint endpoint);
-static void smartHubButtonCallback(const SmartHub::Endpoint endpoint, const SmartHub::Button *buttons, uint8_t count);
+static void smartHubScannerCallback(const Harmonizer::SmartHub::Endpoint endpoint);
+static void smartHubButtonCallback(const Harmonizer::SmartHub::Endpoint endpoint, const Harmonizer::SmartHub::Button *buttons, uint8_t count);
 static bool bothConfigsValid();
 static bool canReboot();
 static String formatAddressHex(uint64_t address);
@@ -114,7 +114,7 @@ static const size_t routeCount = sizeof(WebServerRoute::all) / sizeof(WebServerR
 static bool setupAP() {
     // Setup WiFi AP mode
     char ssid[WL_SSID_MAX_LENGTH + 1] = { 0 };
-    snprintf(ssid, sizeof(ssid), "SmartHub_%s", SmartHub::getUniqueId());
+    snprintf(ssid, sizeof(ssid), "SmartHub_%s", Harmonizer::SmartHub::getUniqueId());
 
     Serial.print("Starting AP with SSID ");
     Serial.print(ssid);
@@ -141,9 +141,9 @@ static bool setupAP() {
     return true;
 }
 
-bool Portal::setup() {
-    if (Network::isConnected()) {
-        ipAddress = Network::getIPAddress();
+bool Harmonizer::Portal::setup() {
+    if (Harmonizer::Network::isConnected()) {
+        ipAddress = Harmonizer::Network::getIPAddress();
     } else if (!setupAP()) {
         return false;
     }
@@ -167,15 +167,15 @@ bool Portal::setup() {
 
     // Init setup progress from already-saved configs
     {
-        auto networkConfig = Config::Network();
+        auto networkConfig = Harmonizer::Config::Network();
         networkConfig.load();
         networkReady = networkConfig.isValid();
 
-        auto smartHubConfig = Config::SmartHub();
+        auto smartHubConfig = Harmonizer::Config::SmartHub();
         smartHubConfig.load();
         smartHubReady = smartHubConfig.isValid();
 
-        auto mqttConfig = Config::Mqtt();
+        auto mqttConfig = Harmonizer::Config::Mqtt();
         mqttConfig.load();
         mqttReady = mqttConfig.isValid();
     }
@@ -183,10 +183,10 @@ bool Portal::setup() {
     // Subscribe to Smart Hub events for the portal UI. Subscribing does not
     // touch the radio; other subscribers are unaffected.
     if (scannerCallbackId < 0) {
-        scannerCallbackId = SmartHub::addScannerCallback(&smartHubScannerCallback);
+        scannerCallbackId = Harmonizer::SmartHub::addScannerCallback(&smartHubScannerCallback);
     }
     if (buttonCallbackId < 0) {
-        buttonCallbackId = SmartHub::addButtonPressedCallback(&smartHubButtonCallback);
+        buttonCallbackId = Harmonizer::SmartHub::addButtonPressedCallback(&smartHubButtonCallback);
     }
 
     // 5. Never touch the radio here. Scanning and listening start only
@@ -196,7 +196,7 @@ bool Portal::setup() {
     return true;
 }
 
-void Portal::loop() {
+void Harmonizer::Portal::loop() {
     if (!running) {
         return;
     }
@@ -215,31 +215,31 @@ void Portal::loop() {
     webServer.handleClient();
 }
 
-const char *Portal::getUrl() {
+const char *Harmonizer::Portal::getUrl() {
     if (url[0] == '\0' && static_cast<uint32_t>(ipAddress) != 0) {
         auto ipAddressString = ipAddress.toString();
         const char *components[3];
         components[0] = "http://";
         components[1] = ipAddressString.c_str();
         components[2] = "/review";
-        Util::joinStrings(components, 3, url, sizeof(url));
+        Harmonizer::Util::joinStrings(components, 3, url, sizeof(url));
     }
     return url;
 }
 
 #pragma mark - Portal state
 
-static void smartHubScannerCallback(SmartHub::Endpoint endpoint) {
+static void smartHubScannerCallback(Harmonizer::SmartHub::Endpoint endpoint) {
     pendingEndpoint = endpoint;
     hasPendingEndpoint = true;
 
     Serial.println("Portal captured Smart Hub endpoint.");
     // Start listening right away so remote presses show up on the
     // Smart Hub page before the user saves.
-    SmartHub::startListening(endpoint);
+    Harmonizer::SmartHub::startListening(endpoint);
 }
 
-static void smartHubButtonCallback(const SmartHub::Endpoint endpoint, const SmartHub::Button *buttons, uint8_t count) {
+static void smartHubButtonCallback(const Harmonizer::SmartHub::Endpoint endpoint, const Harmonizer::SmartHub::Button *buttons, uint8_t count) {
     (void)endpoint;
     if (buttons == nullptr || count == 0) {
         // Empty event: all buttons released. Don't clear yet; the events
@@ -262,11 +262,11 @@ static void smartHubButtonCallback(const SmartHub::Endpoint endpoint, const Smar
 }
 
 static bool bothConfigsValid() {
-    auto networkConfig = Config::Network();
+    auto networkConfig = Harmonizer::Config::Network();
     networkConfig.load();
-    auto smartHubConfig = Config::SmartHub();
+    auto smartHubConfig = Harmonizer::Config::SmartHub();
     smartHubConfig.load();
-    auto mqttConfig = Config::Mqtt();
+    auto mqttConfig = Harmonizer::Config::Mqtt();
     mqttConfig.load();
     return networkConfig.isValid() && smartHubConfig.isValid() && mqttConfig.isValid();
 }
@@ -320,33 +320,33 @@ static bool parseAddress(const String &value, uint64_t &outAddress) {
 }
 
 static const char *smartHubStateName() {
-    switch (SmartHub::getState()) {
-        case SmartHub::State::NotReady:
+    switch (Harmonizer::SmartHub::getState()) {
+        case Harmonizer::SmartHub::State::NotReady:
             return "NotReady";
-        case SmartHub::State::Idle:
+        case Harmonizer::SmartHub::State::Idle:
             return "Idle";
-        case SmartHub::State::Scanning:
+        case Harmonizer::SmartHub::State::Scanning:
             return "Scanning";
-        case SmartHub::State::Listening:
+        case Harmonizer::SmartHub::State::Listening:
             return "Listening";
     }
     return "Unknown";
 }
 
 static String networkLabel() {
-    auto networkConfig = Config::Network();
+    auto networkConfig = Harmonizer::Config::Network();
     networkConfig.load();
     if (!networkConfig.isValid()) {
         return "Not configured";
     }
-    if (networkConfig.interface == Config::Network::Interface::WiFi) {
+    if (networkConfig.interface == Harmonizer::Config::Network::Interface::WiFi) {
         return "Configured (Wi-Fi: " + String(networkConfig.wifi.ssid) + ")";
     }
     return "Configured (Ethernet)";
 }
 
 static String smartHubLabel() {
-    auto smartHubConfig = Config::SmartHub();
+    auto smartHubConfig = Harmonizer::Config::SmartHub();
     smartHubConfig.load();
     if (smartHubConfig.endpoint.isValid()) {
         return "Configured (channel " + String(smartHubConfig.endpoint.channel) +
@@ -391,17 +391,17 @@ void servePortalCss() {
 }
 
 void showOverviewPage() {
-    auto networkConfig = Config::Network();
+    auto networkConfig = Harmonizer::Config::Network();
     networkConfig.load();
-    auto smartHubConfig = Config::SmartHub();
+    auto smartHubConfig = Harmonizer::Config::SmartHub();
     smartHubConfig.load();
-    auto mqttConfig = Config::Mqtt();
+    auto mqttConfig = Harmonizer::Config::Mqtt();
     mqttConfig.load();
 
     String interface = "none";
-    if (networkConfig.interface == Config::Network::Interface::WiFi) {
+    if (networkConfig.interface == Harmonizer::Config::Network::Interface::WiFi) {
         interface = "wifi";
-    } else if (networkConfig.interface == Config::Network::Interface::Ethernet) {
+    } else if (networkConfig.interface == Harmonizer::Config::Network::Interface::Ethernet) {
         interface = "ethernet";
     }
 
@@ -454,19 +454,19 @@ void handleNetworkScan() {
 }
 
 void handleNetworkSave() {
-    auto config = Config::Network();
+    auto config = Harmonizer::Config::Network();
     auto interface = webServer.arg("interface");
     auto ssid = webServer.arg("ssid");
     auto password = webServer.arg("password");
 
     if (interface == "ethernet") {
-        config.interface = Config::Network::Interface::Ethernet;
+        config.interface = Harmonizer::Config::Network::Interface::Ethernet;
     } else if (
         interface == "wifi" &&
         ssid.length() < sizeof(config.wifi.ssid) &&
         password.length() < sizeof(config.wifi.password)
     ) {
-        config.interface = Config::Network::Interface::WiFi;
+        config.interface = Harmonizer::Config::Network::Interface::WiFi;
         strcpy(config.wifi.ssid, ssid.c_str());
         strcpy(config.wifi.password, password.c_str());
     }
@@ -475,7 +475,7 @@ void handleNetworkSave() {
         webServer.send(400, "text/plain", "Bad Request: Invalid config");
         return;
     }
-    auto current = Config::Network();
+    auto current = Harmonizer::Config::Network();
     current.load();
     networkChanged =
         current.interface != config.interface ||
@@ -492,15 +492,15 @@ void handleNetworkSave() {
 #pragma mark - Smart Hub APIs
 
 void handleSmartHubStatus() {
-    auto smartHubConfig = Config::SmartHub();
+    auto smartHubConfig = Harmonizer::Config::SmartHub();
     smartHubConfig.load();
 
     String json = "{";
     json += "\"state\":\"" + String(smartHubStateName()) + "\",";
     json += "\"scanning\":";
-    json += (SmartHub::getState() == SmartHub::State::Scanning ? "true" : "false");
+    json += (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Scanning ? "true" : "false");
     json += ",\"listening\":";
-    json += (SmartHub::getState() == SmartHub::State::Listening ? "true" : "false");
+    json += (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Listening ? "true" : "false");
     json += ",\"saved\":{\"channel\":" + String(smartHubConfig.endpoint.channel);
     json += ",\"address\":\"" + formatAddressHex(smartHubConfig.endpoint.address) + "\"";
     json += ",\"valid\":" + String(smartHubConfig.endpoint.isValid() ? "true" : "false") + "}";
@@ -532,19 +532,19 @@ void handleSmartHubEvents() {
 }
 
 void handleSmartHubScanStart() {
-    if (SmartHub::getState() == SmartHub::State::Scanning) {
+    if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Scanning) {
         webServer.send(200, "application/json", "{\"started\":false,\"reason\":\"already scanning\"}");
         return;
     }
-    if (SmartHub::getState() == SmartHub::State::Listening) {
-        SmartHub::stopListening();
+    if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Listening) {
+        Harmonizer::SmartHub::stopListening();
     }
-    if (SmartHub::getState() != SmartHub::State::Idle) {
+    if (Harmonizer::SmartHub::getState() != Harmonizer::SmartHub::State::Idle) {
         webServer.send(500, "application/json", "{\"started\":false,\"reason\":\"radio busy\"}");
         return;
     }
     hasPendingEndpoint = false;
-    if (!SmartHub::startScanning()) {
+    if (!Harmonizer::SmartHub::startScanning()) {
         webServer.send(500, "application/json", "{\"started\":false,\"reason\":\"radio busy\"}");
         return;
     }
@@ -552,8 +552,8 @@ void handleSmartHubScanStart() {
 }
 
 void handleSmartHubScanStop() {
-    if (SmartHub::getState() == SmartHub::State::Scanning) {
-        SmartHub::stopScanning();
+    if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Scanning) {
+        Harmonizer::SmartHub::stopScanning();
         webServer.send(200, "application/json", "{\"stopped\":true}");
     } else {
         webServer.send(200, "application/json", "{\"stopped\":false}");
@@ -565,25 +565,25 @@ void handleSmartHubListen() {
     // page test reflects the saved settings. Restarts the radio when it is
     // idle or listening on a different (e.g. scanned-but-unsaved) endpoint;
     // an in-progress scan is left alone.
-    auto config = Config::SmartHub();
+    auto config = Harmonizer::Config::SmartHub();
     config.load();
 
     bool listening = false;
     if (config.endpoint.isValid()) {
-        if (SmartHub::getState() == SmartHub::State::Listening &&
-            SmartHub::getActiveEndpoint().channel == config.endpoint.channel &&
-            SmartHub::getActiveEndpoint().address == config.endpoint.address) {
+        if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Listening &&
+            Harmonizer::SmartHub::getActiveEndpoint().channel == config.endpoint.channel &&
+            Harmonizer::SmartHub::getActiveEndpoint().address == config.endpoint.address) {
             listening = true;
-        } else if (SmartHub::getState() != SmartHub::State::Scanning) {
-            SmartHub::stopListening();
-            listening = SmartHub::startListening(config.endpoint);
+        } else if (Harmonizer::SmartHub::getState() != Harmonizer::SmartHub::State::Scanning) {
+            Harmonizer::SmartHub::stopListening();
+            listening = Harmonizer::SmartHub::startListening(config.endpoint);
         }
     }
     webServer.send(200, "application/json", listening ? "{\"listening\":true}" : "{\"listening\":false}");
 }
 
 void handleSmartHubSave() {
-    SmartHub::Endpoint endpoint = {0, 0};
+    Harmonizer::SmartHub::Endpoint endpoint = {0, 0};
     String channelArg = webServer.arg("channel");
     String addressArg = webServer.arg("address");
 
@@ -605,7 +605,7 @@ void handleSmartHubSave() {
         return;
     }
 
-    auto config = Config::SmartHub();
+    auto config = Harmonizer::Config::SmartHub();
     config.load();
     config.endpoint = endpoint;
     config.save();
@@ -613,12 +613,12 @@ void handleSmartHubSave() {
     hasPendingEndpoint = false;
 
     // Listen on the saved endpoint so commands keep flowing to the page.
-    if (SmartHub::getState() == SmartHub::State::Scanning) {
-        SmartHub::stopScanning();
-    } else if (SmartHub::getState() == SmartHub::State::Listening) {
-        SmartHub::stopListening();
+    if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Scanning) {
+        Harmonizer::SmartHub::stopScanning();
+    } else if (Harmonizer::SmartHub::getState() == Harmonizer::SmartHub::State::Listening) {
+        Harmonizer::SmartHub::stopListening();
     }
-    SmartHub::startListening(endpoint);
+    Harmonizer::SmartHub::startListening(endpoint);
 
     webServer.sendHeader("Location", "/mqtt", true);
     webServer.send(303, "text/plain", "");
@@ -627,7 +627,7 @@ void handleSmartHubSave() {
 #pragma mark - MQTT step
 
 void handleMqttSave() {
-    auto config = Config::Mqtt();
+    auto config = Harmonizer::Config::Mqtt();
     String ipArg = webServer.arg("ipAddress");
     String portArg = webServer.arg("port");
     String usernameArg = webServer.arg("username");

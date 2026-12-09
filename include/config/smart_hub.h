@@ -4,9 +4,9 @@
 #ifndef NETWORK_CONFIG_SMART_HUB_H
 #define NETWORK_CONFIG_SMART_HUB_H
 
-namespace Config {
+namespace Harmonizer::Config {
     struct SmartHub : Base {
-        ::SmartHub::Endpoint endpoint;
+        ::Harmonizer::SmartHub::Endpoint endpoint;
 
         SmartHub();
         void load() override;

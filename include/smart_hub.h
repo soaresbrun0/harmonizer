@@ -4,7 +4,7 @@
 #ifndef SMART_HUB_H
 #define SMART_HUB_H
 
-namespace SmartHub {
+namespace Harmonizer::SmartHub {
     enum class State {
         NotReady,
         Idle,

@@ -4,7 +4,7 @@
 #ifndef NETWORK_CONFIG_H
 #define NETWORK_CONFIG_H
 
-namespace Config {
+namespace Harmonizer::Config {
     struct Base {
         virtual ~Base();
         virtual void load() = 0;
@@ -13,7 +13,7 @@ namespace Config {
         void printDetails() const;
 
         protected:
-            typedef void (*ValuePrinter)(const Config::Base &config, const char *key);
+            typedef void (*ValuePrinter)(const Harmonizer::Config::Base &config, const char *key);
 
             const char *domain;
             mutable Preferences preferences;

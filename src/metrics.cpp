@@ -28,17 +28,17 @@ static void copyString(char *dst, size_t dstSize, const char *src) {
 static unsigned long loopIterationsSinceLastSnapshot = 0;
 static unsigned long lastSnapshotMillis = 0;
 
-bool Metrics::setup() {
+bool Harmonizer::Metrics::setup() {
     loopIterationsSinceLastSnapshot = 0;
     lastSnapshotMillis = millis();
     return true;
 }
 
-void Metrics::loop() {
+void Harmonizer::Metrics::loop() {
     loopIterationsSinceLastSnapshot++;
 }
 
-Metrics::DeviceSnapshot Metrics::takeDeviceSnapshot() {
+Harmonizer::Metrics::DeviceSnapshot Harmonizer::Metrics::takeDeviceSnapshot() {
     DeviceSnapshot out;
     // Iterations have been accumulating since the previous snapshot; the
     // rate uses actual elapsed time because blocking reconnects can stretch
@@ -73,9 +73,9 @@ Metrics::DeviceSnapshot Metrics::takeDeviceSnapshot() {
     return out;
 }
 
-Metrics::WiFiSnapshot Metrics::takeWiFiSnapshot() {
+Harmonizer::Metrics::WiFiSnapshot Harmonizer::Metrics::takeWiFiSnapshot() {
     WiFiSnapshot out;
-    out.connected = Network::isConnected();
+    out.connected = Harmonizer::Network::isConnected();
     if (!out.connected) {
         out.rssi = 0;
         out.ssid[0] = '\0';
@@ -86,27 +86,27 @@ Metrics::WiFiSnapshot Metrics::takeWiFiSnapshot() {
     out.rssi = WiFi.RSSI();
     copyString(out.ssid, sizeof(out.ssid), WiFi.SSID().c_str());
     copyString(out.bssid, sizeof(out.bssid), WiFi.BSSIDstr().c_str());
-    copyString(out.ip, sizeof(out.ip), Network::getIPAddress().toString().c_str());
+    copyString(out.ip, sizeof(out.ip), Harmonizer::Network::getIPAddress().toString().c_str());
     return out;
 }
 
-uint8_t Metrics::DeviceSnapshot::Heap::freePercent() const {
+uint8_t Harmonizer::Metrics::DeviceSnapshot::Heap::freePercent() const {
     return heapSize > 0 ? (uint8_t)(freeHeap * 100UL / heapSize) : 100;
 }
 
-uint8_t Metrics::DeviceSnapshot::Psram::freePercent() const {
+uint8_t Harmonizer::Metrics::DeviceSnapshot::Psram::freePercent() const {
     return psramSize > 0 ? (uint8_t)(freePsram * 100UL / psramSize) : 100;
 }
 
-uint8_t Metrics::DeviceSnapshot::Flash::freePercent() const {
+uint8_t Harmonizer::Metrics::DeviceSnapshot::Flash::freePercent() const {
     return flashSize > 0 ? (uint8_t)(freeSketchSpace * 100UL / flashSize) : 100;
 }
 
-bool Metrics::hasPsram() {
+bool Harmonizer::Metrics::hasPsram() {
     return ESP.getPsramSize() > 0;
 }
 
-size_t Metrics::DeviceSnapshot::Heap::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::Heap::toJson(char *out, size_t outSize) const {
     // Values in KB to match the sensor units; free_percent still derives
     // from the raw byte fields above.
     int written = snprintf(out, outSize,
@@ -116,32 +116,32 @@ size_t Metrics::DeviceSnapshot::Heap::toJson(char *out, size_t outSize) const {
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::DeviceSnapshot::CPU::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::CPU::toJson(char *out, size_t outSize) const {
     int written = snprintf(out, outSize,
         "{\"chip_cores\":%u,\"cpu_freq_mhz\":%lu,\"loop_hz\":%lu}",
         chipCores, cpuFreqMHz, loopHertz);
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::DeviceSnapshot::Flash::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::Flash::toJson(char *out, size_t outSize) const {
     int written = snprintf(out, outSize,
         "{\"flash_size\":%u,\"free_sketch\":%u,\"free_percent\":%u}",
         (unsigned)(flashSize / 1024UL), (unsigned)(freeSketchSpace / 1024UL), freePercent());
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::DeviceSnapshot::Uptime::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::Uptime::toJson(char *out, size_t outSize) const {
     int written = snprintf(out, outSize, "{\"uptime_s\":%lu}", seconds);
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::DeviceSnapshot::Psram::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::Psram::toJson(char *out, size_t outSize) const {
     int written = snprintf(out, outSize, "{\"psram_size\":%u,\"free_percent\":%u}",
         (unsigned)(psramSize / 1024UL), freePercent());
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::DeviceSnapshot::OtherAttributes::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::DeviceSnapshot::OtherAttributes::toJson(char *out, size_t outSize) const {
     char chipModel[sizeof(this->chipModel) * 2];
     copyJsonEscaped(chipModel, sizeof(chipModel), this->chipModel);
     char sdkVersion[sizeof(this->sdkVersion) * 2];
@@ -153,7 +153,7 @@ size_t Metrics::DeviceSnapshot::OtherAttributes::toJson(char *out, size_t outSiz
     return written > 0 ? (size_t)written : 0;
 }
 
-size_t Metrics::WiFiSnapshot::toJson(char *out, size_t outSize) const {
+size_t Harmonizer::Metrics::WiFiSnapshot::toJson(char *out, size_t outSize) const {
     char ssid[sizeof(this->ssid) * 2];
     copyJsonEscaped(ssid, sizeof(ssid), this->ssid);
     int written = snprintf(out, outSize, "{\"ssid\":\"%s\",\"bssid\":\"%s\",\"ip\":\"%s\"}",

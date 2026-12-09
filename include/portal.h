@@ -3,7 +3,7 @@
 #ifndef PORTAL_H
 #define PORTAL_H
 
-namespace Portal {
+namespace Harmonizer::Portal {
     bool setup();
     void loop();
     

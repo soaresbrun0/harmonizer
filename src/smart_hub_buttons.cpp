@@ -1,7 +1,7 @@
 #include "smart_hub_buttons.h"
 #include <Arduino.h>
 
-const SmartHub::Button SmartHub::Button::all[] = {
+const Harmonizer::SmartHub::Button Harmonizer::SmartHub::Button::all[] = {
     // ==========================================
     // Keypad (Group: 0xC1)
     // ==========================================
@@ -75,10 +75,10 @@ const SmartHub::Button SmartHub::Button::all[] = {
     { .groupCode = 0xC3, .code = 0x00B7, .name = "stop" }
 };
 
-const size_t SmartHub::Button::count = sizeof(all) / sizeof(all[0]);
-static SmartHub::Button notFound = { .groupCode = 0x00, .code = 0x00, .name = nullptr };
+const size_t Harmonizer::SmartHub::Button::count = sizeof(all) / sizeof(all[0]);
+static Harmonizer::SmartHub::Button notFound = { .groupCode = 0x00, .code = 0x00, .name = nullptr };
 
-SmartHub::Button SmartHub::Button::find(uint8_t groupCode, uint16_t code) {
+Harmonizer::SmartHub::Button Harmonizer::SmartHub::Button::find(uint8_t groupCode, uint16_t code) {
     if (groupCode == 0x00 || code == 0x0000) {
         return notFound; // there's no point in looking the button up
     }
@@ -98,7 +98,7 @@ SmartHub::Button SmartHub::Button::find(uint8_t groupCode, uint16_t code) {
 // +-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
 // |   ID  |   C3  | B1_HI | B1_LO | B2_HI | B2_LO |   00  |   00  |   00  |  CRC  |
 // +-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-SmartHub::Button::ParseResult SmartHub::Button::parse(const uint8_t *bytes, size_t length, Button *outButtons, uint8_t *inOutButtonCount) {
+Harmonizer::SmartHub::Button::ParseResult Harmonizer::SmartHub::Button::parse(const uint8_t *bytes, size_t length, Button *outButtons, uint8_t *inOutButtonCount) {
     // 1. Basic arg validation and capacity guard
     if (bytes == nullptr || outButtons == nullptr || inOutButtonCount == nullptr) {
         return ParseResult::InvalidArgs;
@@ -156,11 +156,11 @@ SmartHub::Button::ParseResult SmartHub::Button::parse(const uint8_t *bytes, size
     return ParseResult::Success;
 }
 
-bool SmartHub::Button::operator==(const Button &other) const {
+bool Harmonizer::SmartHub::Button::operator==(const Button &other) const {
     return groupCode == other.groupCode && code == other.code;
 }
 
-void SmartHub::Button::printDetails(void) const {
+void Harmonizer::SmartHub::Button::printDetails(void) const {
     Serial.print("Group Code      = 0x");
     Serial.println(groupCode, HEX);
     Serial.print("Code            = 0x");

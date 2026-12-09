@@ -3,7 +3,7 @@
 #ifndef SMART_HUB_BUTTON_H
 #define SMART_HUB_BUTTON_H
 
-namespace SmartHub {
+namespace Harmonizer::SmartHub {
     struct Button {
         enum class ParseResult : int8_t {
             Success = 0,

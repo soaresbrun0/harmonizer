@@ -4,7 +4,7 @@
 #ifndef NETWORK_CONFIG_NETWORK_H
 #define NETWORK_CONFIG_NETWORK_H
 
-namespace Config {
+namespace Harmonizer::Config {
     struct Network : Base {
         enum class Interface : uint8_t {
             None = 0,

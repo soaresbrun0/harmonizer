@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 
-static Config::Network::Interface activeInterface = Config::Network::Interface::None;
+static Harmonizer::Config::Network::Interface activeInterface = Harmonizer::Config::Network::Interface::None;
 
 static bool connectWiFi(const char *ssid, const char *password) {
     Serial.print("Connecting to Wi-Fi... ");
@@ -24,7 +24,7 @@ static bool connectWiFi(const char *ssid, const char *password) {
     return true;
 }
 
-bool Network::connect(Config::Network config) {
+bool Harmonizer::Network::connect(Harmonizer::Config::Network config) {
     #if VERBOSE
     config.printDetails();
 #endif
@@ -32,11 +32,11 @@ bool Network::connect(Config::Network config) {
     auto connect = [&] () {
         if (config.isValid()) {
             switch (config.interface) {
-                case Config::Network::Interface::None:
+                case Harmonizer::Config::Network::Interface::None:
                     break;
-                case Config::Network::Interface::Ethernet:
+                case Harmonizer::Config::Network::Interface::Ethernet:
                     return false; // ethernet isn't supported yet
-                case Config::Network::Interface::WiFi:
+                case Harmonizer::Config::Network::Interface::WiFi:
                     return connectWiFi(config.wifi.ssid, config.wifi.password);
             }
         }
@@ -45,29 +45,29 @@ bool Network::connect(Config::Network config) {
     };
 
     auto success = connect();
-    activeInterface = success ? config.interface : Config::Network::Interface::None;
+    activeInterface = success ? config.interface : Harmonizer::Config::Network::Interface::None;
     return success;
 }
 
-bool Network::isConnected() {
+bool Harmonizer::Network::isConnected() {
     switch (activeInterface) {
-        case Config::Network::Interface::None:
+        case Harmonizer::Config::Network::Interface::None:
             break;
-        case Config::Network::Interface::Ethernet:
+        case Harmonizer::Config::Network::Interface::Ethernet:
             break; // ethernet isn't supported yet
-        case Config::Network::Interface::WiFi:
+        case Harmonizer::Config::Network::Interface::WiFi:
             return WiFi.isConnected();
     }
     return false;
 }
 
-IPAddress Network::getIPAddress() {
+IPAddress Harmonizer::Network::getIPAddress() {
     switch (activeInterface) {
-        case Config::Network::Interface::None:
+        case Harmonizer::Config::Network::Interface::None:
             break;
-        case Config::Network::Interface::Ethernet:
+        case Harmonizer::Config::Network::Interface::Ethernet:
             break; // ethernet isn't supported yet
-        case Config::Network::Interface::WiFi:
+        case Harmonizer::Config::Network::Interface::WiFi:
             return WiFi.localIP();
     }
     return IPAddress();

@@ -4,8 +4,8 @@
 #ifndef NETWORK_H
 #define NETWORK_H
 
-namespace Network {
-    bool connect(Config::Network config);
+namespace Harmonizer::Network {
+    bool connect(Harmonizer::Config::Network config);
     bool isConnected();
     IPAddress getIPAddress();
 }

@@ -16,14 +16,14 @@ static int pingAttemptsRemaining = 0;
 static RF24 radio(CE_PIN, CSN_PIN);
 
 static char uniqueId[13] = { 0 };
-static SmartHub::State state = SmartHub::State::NotReady;
-static SmartHub::Endpoint activeEndpoint = {};
+static Harmonizer::SmartHub::State state = Harmonizer::SmartHub::State::NotReady;
+static Harmonizer::SmartHub::Endpoint activeEndpoint = {};
 
 static constexpr uint8_t maxCallbackCount = 16;
-static SmartHub::ScannerCallback scannerCallbacks[maxCallbackCount] = {};
-static SmartHub::ButtonPressedCallback buttonPressedCallbacks[maxCallbackCount] = {};
+static Harmonizer::SmartHub::ScannerCallback scannerCallbacks[maxCallbackCount] = {};
+static Harmonizer::SmartHub::ButtonPressedCallback buttonPressedCallbacks[maxCallbackCount] = {};
 
-namespace SmartHub {
+namespace Harmonizer::SmartHub {
     enum class StopScanningReason {
         None,
         FoundSmartHub,
@@ -34,13 +34,13 @@ namespace SmartHub {
     void continueScanning(void);
     void continueListening(void);
     void processPayload(const uint8_t *bytes, size_t length);
-    void processButtonsPressed(const SmartHub::Button *buttons, size_t count);
+    void processButtonsPressed(const Harmonizer::SmartHub::Button *buttons, size_t count);
 }
 
 #pragma mark - Lifecycle
 
-bool SmartHub::setup() {
-    if (state != SmartHub::State::NotReady) {
+bool Harmonizer::SmartHub::setup() {
+    if (state != Harmonizer::SmartHub::State::NotReady) {
         Serial.println("Smart Hub is already setup.");
         return false;
     }
@@ -63,36 +63,36 @@ bool SmartHub::setup() {
     radio.printDetails();
 #endif
 
-    state = SmartHub::State::Idle;
+    state = Harmonizer::SmartHub::State::Idle;
     return true;
 }
 
-void SmartHub::loop(void) {
+void Harmonizer::SmartHub::loop(void) {
     switch (state) {
-        case SmartHub::State::NotReady:
-        case SmartHub::State::Idle:
+        case Harmonizer::SmartHub::State::NotReady:
+        case Harmonizer::SmartHub::State::Idle:
             break;
-        case SmartHub::State::Scanning:
+        case Harmonizer::SmartHub::State::Scanning:
             continueScanning();
             break;
-        case SmartHub::State::Listening:
+        case Harmonizer::SmartHub::State::Listening:
             continueListening();
             break;
     }
 }
 
-const char *SmartHub::getUniqueId() {
+const char *Harmonizer::SmartHub::getUniqueId() {
     if (uniqueId[0] == '\0') {
         snprintf(uniqueId, sizeof(uniqueId), "%012llX", ESP.getEfuseMac());
     }
     return uniqueId;
 }
 
-SmartHub::State SmartHub::getState() {
+Harmonizer::SmartHub::State Harmonizer::SmartHub::getState() {
     return state;
 }
 
-SmartHub::Endpoint SmartHub::getActiveEndpoint() {
+Harmonizer::SmartHub::Endpoint Harmonizer::SmartHub::getActiveEndpoint() {
     return activeEndpoint;
 }
 
@@ -129,25 +129,25 @@ void triggerCallbacks(T callbacks[], Args... args) {
     }
 }
 
-int8_t SmartHub::addScannerCallback(ScannerCallback callback) {
+int8_t Harmonizer::SmartHub::addScannerCallback(ScannerCallback callback) {
     return addCallback(callback, scannerCallbacks);
 }
 
-bool SmartHub::removeScannerCallback(int8_t i) {
+bool Harmonizer::SmartHub::removeScannerCallback(int8_t i) {
     return removeCallback(i, scannerCallbacks);
 }
 
-int8_t SmartHub::addButtonPressedCallback(ButtonPressedCallback callback) {
+int8_t Harmonizer::SmartHub::addButtonPressedCallback(ButtonPressedCallback callback) {
     return addCallback(callback, buttonPressedCallbacks);
 }
 
-bool SmartHub::removeButtonPressedCallback(int8_t i) {
+bool Harmonizer::SmartHub::removeButtonPressedCallback(int8_t i) {
     return removeCallback(i, buttonPressedCallbacks);
 }
 
 #pragma mark - Endpoint
 
-bool SmartHub::Endpoint::isValid(void) const {
+bool Harmonizer::SmartHub::Endpoint::isValid(void) const {
     // 1. Validate the hardware RF channel range
     if (channel > 124) {
         return false;
@@ -171,7 +171,7 @@ bool SmartHub::Endpoint::isValid(void) const {
     return true;
 }
 
-void SmartHub::Endpoint::printDetails(void) const {
+void Harmonizer::SmartHub::Endpoint::printDetails(void) const {
     Serial.print("Channel         = ");
     Serial.println(channel);
     Serial.print("Address         = 0x");
@@ -182,8 +182,8 @@ void SmartHub::Endpoint::printDetails(void) const {
 
 #pragma mark - Scanning
 
-bool SmartHub::startScanning() {
-    if (state != SmartHub::State::Idle) {
+bool Harmonizer::SmartHub::startScanning() {
+    if (state != Harmonizer::SmartHub::State::Idle) {
         Serial.println("Smart Hub is busy or not ready.");
         return false;
     }
@@ -191,7 +191,7 @@ bool SmartHub::startScanning() {
     radio.stopListening();
     radio.flush_tx();
     radio.openWritingPipe(pairingAddress);
-    state = SmartHub::State::Scanning;
+    state = Harmonizer::SmartHub::State::Scanning;
 
     Serial.println("Scanning for Smart Hub...");
 #if VERBOSE
@@ -200,17 +200,17 @@ bool SmartHub::startScanning() {
     return true;
 }
 
-void SmartHub::stopScanning(void) {
+void Harmonizer::SmartHub::stopScanning(void) {
     stopScanning(StopScanningReason::None);
 }
 
-void SmartHub::stopScanning(StopScanningReason reason) {
-    if (state != SmartHub::State::Scanning) {
+void Harmonizer::SmartHub::stopScanning(StopScanningReason reason) {
+    if (state != Harmonizer::SmartHub::State::Scanning) {
         Serial.println("Smart Hub is not scanning.");
         return;
     }
 
-    state = SmartHub::State::Idle;
+    state = Harmonizer::SmartHub::State::Idle;
 
     switch (reason) {
         case StopScanningReason::None:
@@ -224,8 +224,8 @@ void SmartHub::stopScanning(StopScanningReason reason) {
     }
 }
 
-void SmartHub::continueScanning(void) {
-    if (state != SmartHub::State::Scanning) {
+void Harmonizer::SmartHub::continueScanning(void) {
+    if (state != Harmonizer::SmartHub::State::Scanning) {
         Serial.println("Smart Hub is not scanning.");
         return;
     }
@@ -255,7 +255,7 @@ void SmartHub::continueScanning(void) {
         radio.read(&dataReceived, payloadSize);
 
         if (payloadSize == 22) {
-            SmartHub::Endpoint endpoint;
+            Harmonizer::SmartHub::Endpoint endpoint;
             endpoint.channel = potentialChannels[currentChannelIndex];
             endpoint.address =
                 (uint64_t)dataReceived[3] << 32 |
@@ -277,8 +277,8 @@ void SmartHub::continueScanning(void) {
 
 #pragma mark - Listening
 
-bool SmartHub::startListening(Endpoint endpoint) {
-    if (state != SmartHub::State::Idle) {
+bool Harmonizer::SmartHub::startListening(Endpoint endpoint) {
+    if (state != Harmonizer::SmartHub::State::Idle) {
         Serial.println("Radio is busy or not ready.");
         return false;
     }
@@ -292,7 +292,7 @@ bool SmartHub::startListening(Endpoint endpoint) {
     radio.openReadingPipe(2, endpoint.address & 0xFFFFFFFFFF);
     radio.startListening();
     
-    state = SmartHub::State::Listening;
+    state = Harmonizer::SmartHub::State::Listening;
     activeEndpoint = endpoint;
 
     Serial.println("Listening for remote commands...");
@@ -302,13 +302,13 @@ bool SmartHub::startListening(Endpoint endpoint) {
     return true;
 }
 
-void SmartHub::stopListening(void) {
-    if (state != SmartHub::State::Listening) {
+void Harmonizer::SmartHub::stopListening(void) {
+    if (state != Harmonizer::SmartHub::State::Listening) {
         Serial.println("Smart Hub is not listening.");
         return;
     }
 
-    state = SmartHub::State::Idle;
+    state = Harmonizer::SmartHub::State::Idle;
     activeEndpoint = {};
     radio.stopListening();
     radio.flush_rx();
@@ -316,8 +316,8 @@ void SmartHub::stopListening(void) {
     Serial.println("Stopped listening for remote commands.");
 }
 
-void SmartHub::continueListening(void) {
-    if (state != SmartHub::State::Listening) {
+void Harmonizer::SmartHub::continueListening(void) {
+    if (state != Harmonizer::SmartHub::State::Listening) {
         Serial.println("Smart Hub is not listening.");
         return;
     }
@@ -354,7 +354,7 @@ void SmartHub::continueListening(void) {
     }
 }
 
-void SmartHub::processPayload(const uint8_t *bytes, size_t length) {
+void Harmonizer::SmartHub::processPayload(const uint8_t *bytes, size_t length) {
     Button buttons[MAX_PRESSED_BUTTON_COUNT];
     uint8_t buttonCount = MAX_PRESSED_BUTTON_COUNT;
     auto result = Button::parse(bytes, length, buttons, &buttonCount);
@@ -371,7 +371,7 @@ void SmartHub::processPayload(const uint8_t *bytes, size_t length) {
     }
 }
 
-void SmartHub::processButtonsPressed(const SmartHub::Button *buttons, size_t count) {
+void Harmonizer::SmartHub::processButtonsPressed(const Harmonizer::SmartHub::Button *buttons, size_t count) {
 #if VERBOSE
     Serial.println("Button(s) pressed: ");
     for (size_t i = 0; i < count; i++) {

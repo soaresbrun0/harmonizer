@@ -4,7 +4,7 @@
 #ifndef NETWORK_CONFIG_MQTT_H
 #define NETWORK_CONFIG_MQTT_H
 
-namespace Config {
+namespace Harmonizer::Config {
     struct Mqtt : Base {
         IPAddress ipAddress;
         uint16_t port = MQTT_DEFAULT_PORT;
